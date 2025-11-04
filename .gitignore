@@ -1,0 +1,9 @@
+/redes-ot*
+/x64*
+*.log
+
+# Ignora a pasta de metadados do Visual Studio
+/.vs/
+
+[Bb]in/
+[Oo]bj/
