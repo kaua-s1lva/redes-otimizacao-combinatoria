@@ -34,7 +34,7 @@ void escrever_modelo_cplex(const char* arq) {
 		for (int j = 1; j <= num_nos; j++) {
 			if (mat_bin_rel[i][j]) {
 				for (int t = 1; t <= tMax; t++) {
-					fprintf(f, " + x%d%d%d", j, i, t);
+					fprintf(f, " + x%d_%d_%d", j, i, t);
 				}
 			}
 		}
@@ -49,7 +49,7 @@ void escrever_modelo_cplex(const char* arq) {
 			for (int j = 1; j <= num_nos; j++) {
 				if (mat_bin_rel[i][j]) {
 					aux++;
-					fprintf(f, "x%d%d%d", i, j, t);
+					fprintf(f, "x%d_%d_%d", i, j, t);
 					if (aux < vet_aux[i]) {
 						fprintf(f, " + ");
 					}
@@ -67,11 +67,11 @@ void escrever_modelo_cplex(const char* arq) {
 		for (int j = 1; j <= num_nos; j++) {
 			if (mat_bin_rel[i][j]) {
 				for (int t = 1; t <= tMax; t++) {
-					fprintf(f, "x%d%d%d - s%d", i, j, t, i);
+					fprintf(f, "x%d_%d_%d - s%d", i, j, t, i);
 					for (int l = 1; l <= num_nos; l++) {
 						if (mat_bin_rel[i][l] && l != j) {
 							for (int t_ant = 1; t_ant < t; t_ant++) {
-								fprintf(f, " - x%d%d%d", l, i, t_ant);
+								fprintf(f, " - x%d_%d_%d", l, i, t_ant);
 							}
 						}
 					}
@@ -86,7 +86,7 @@ void escrever_modelo_cplex(const char* arq) {
 		for (int j = 1; j <= num_nos; j++) {
 			if (mat_bin_rel[i][j]) {
 				for (int t = 1; t <= tMax; t++) {
-					fprintf(f, "%d x%d%d%d", t, i, j, t);
+					fprintf(f, "%d x%d_%d_%d", t, i, j, t);
 					if (t < tMax) {
 						fprintf(f, " + ");
 					}
@@ -104,7 +104,7 @@ void escrever_modelo_cplex(const char* arq) {
 		for (int j = 1; j <= num_nos; j++) {
 			if (mat_bin_rel[i][j]) {
 				for (int t = 1; t <= tMax; t++) {
-					fprintf(f, "x%d%d%d\n", i, j, t);
+					fprintf(f, "x%d_%d_%d\n", i, j, t);
 				}
 			}
 		}
@@ -122,8 +122,36 @@ void escrever_modelo_cplex(const char* arq) {
 void optimize_cplex(const char* modelo) {
 	char comando_cplex[200] = "cplex -c \"read ";
 	strcat(comando_cplex, modelo);
-	strcat(comando_cplex, "\" \"optimize\" \"display solution objective\" \"display solution variables -\" \"quit\"");
+	strcat(comando_cplex, "\" \"optimize\" \"write solucao.sol\" \"quit\"");
+	//strcat(comando_cplex, "\" \"optimize\" \"display solution objective\" \"display solution variables -\" \"quit\"");
 	system(comando_cplex);
+}
+
+void escrever_solucao(const char* arq) {
+	int fo;
+
+	//ler a solução
+	FILE* sol = fopen("solucao.sol", "r");
+
+	char linha[500];
+
+	while (fgets(linha, sizeof(linha), sol)) {
+		if (strstr(linha, "variable name=\"T\"")) {
+			// Se encontrar, "parseia" a string para pegar o valor
+			// Ex: usar strstr(linha, "value=\"") e sscanf
+			sscanf(strstr(linha, "value=\"") + 7, "%d", &fo);
+			// (Isso é um exemplo simplificado, parsing de XML é frágil)
+		}
+	}
+
+	fclose(sol);
+	//escrever a solução
+	FILE* f;
+
+	if (!strcmp(arq, " ")) f = stdout;
+	else f = fopen(arq, "w");
+
+	fclose(f);
 }
 
 void ler_arquivo(const char* path) {
@@ -167,10 +195,15 @@ int main() {
 	//escrever_dados(" ");
 
 	const char modelo[] = "modelo.lp";
+	const char solucao[] = "solucao.txt";
 
 	escrever_modelo_cplex(modelo);
 
 	optimize_cplex(modelo);
+
+	escrever_solucao(solucao);
+
+	
 
 	return 0;
 }
