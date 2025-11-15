@@ -1,0 +1,3 @@
+Instância;CPLEX;;;;GUROBI;;;
+;LB;UB;GAP(%);TEMPO(seg.);LB;UB;GAP(%);TEMPO(seg.)
+SW-100-6-0d2-trial1;1;15;0.9091;3600.7970;6;7;0.1429;3600.9910
